@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrim Details â€” BattleXtreme</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand-logo">
+        <span class="brand-mark">BX</span>
+        <span>Battle<span class="brand-accent">Xtreme</span></span>
+      </a>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Primary Navigation">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="play.html" class="nav-link active">Scrims</a>
+        <a href="results.html" class="nav-link">Results</a>
+        <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+        <a href="login.html" class="nav-link" id="nav-auth-link">Login</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="nav-logout-btn" class="btn btn-secondary btn-sm nav-logout-btn is-hidden" data-logout-btn>
+          Logout
+        </button>
+
+        <button type="button" class="nav-toggle-btn" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div id="details-error" class="form-alert form-alert-error is-hidden" role="alert"></div>
+        <div id="details-loading" class="loading-box">Loading scrim details...</div>
+
+        <div id="scrim-details-root" class="is-hidden">
+          <img id="detail-banner-img" src="" alt="Scrim Banner" class="scrim-hero-banner is-hidden" />
+
+          <div class="section-header">
+            <div>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <span class="badge">Entry: FREE</span>
+                <span class="badge badge-secondary" id="detail-status-badge">Status</span>
+              </div>
+              <h1 class="page-title" id="detail-title">Scrim Title</h1>
+              <p class="page-subtitle" id="detail-description">Description</p>
+            </div>
+            <div class="hero-actions">
+              <a href="play.html" class="btn btn-secondary btn-sm">Back to Scrims</a>
+              <button type="button" id="detail-join-btn" class="btn btn-primary btn-sm">JOIN SCRIM</button>
+            </div>
+          </div>
+
+                    <div class="tab-bar" id="scrim-details-tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab-target="home" role="tab">HOME</button>
+            <button type="button" class="tab-btn" data-tab-target="squads" role="tab">SQUADS</button>
+            <button type="button" class="tab-btn" data-tab-target="points" role="tab">POINTS</button>
+            <button type="button" class="tab-btn" data-tab-target="info" role="tab">INFO</button>
+          </div>
+
+                    <div data-tab-panel="home">
+            <div class="grid-4" style="margin-bottom: 2rem;">
+              <article class="stat-card">
+                <span class="stat-label">Registration Deadline</span>
+                <span class="meta-value" id="home-reg-deadline">â€”</span>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Registered Teams</span>
+                <span class="meta-value" id="home-teams-count">â€”</span>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Slot Capacity</span>
+                <span class="meta-value" id="home-available-slots">â€”</span>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Prize Pool</span>
+                <span class="meta-value" id="home-prize-pool">â€”</span>
+              </article>
+            </div>
+
+            <div class="phase-note">
+              <strong>Slot Allocation:</strong> Each registered 4-player squad receives one permanent slot number for the entire scrim.
+            </div>
+
+            <h2 class="section-title" style="margin-bottom: 1rem;">Match Schedule</h2>
+            <div class="grid-2" id="home-schedule-grid"></div>
+          </div>
+
+                    <div data-tab-panel="squads" class="is-hidden">
+            <div class="toolbar">
+              <div class="toolbar-group" style="flex: 1;">
+                <input type="search" id="squads-search-input" class="form-control" placeholder="Search team name..." style="max-width: 320px;" />
+              </div>
+              <span class="card-text">Confirmed 4-player squads &amp; assigned slots</span>
+            </div>
+
+            <div class="grid-3" id="squads-list-grid"></div>
+            <div class="empty-state is-hidden" id="squads-empty">
+              <h3 class="empty-state-title">No Squads Registered Yet</h3>
+              <p class="empty-state-text">Registered teams will appear here with their permanent slot numbers.</p>
+            </div>
+          </div>
+
+                    <div data-tab-panel="points" class="is-hidden">
+            <div class="demo-banner">
+              <span id="points-published-matches-count">Standings are calculated from published match results only.</span>
+            </div>
+
+            <h2 class="section-title" style="margin-bottom: 1rem;">Overall Scrim Standings</h2>
+            <div class="table-wrapper" style="margin-bottom: 2rem;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Team</th>
+                    <th>Matches Played</th>
+                    <th>Total Kills</th>
+                    <th>Total Points</th>
+                  </tr>
+                </thead>
+                <tbody id="points-overall-body"></tbody>
+              </table>
+            </div>
+
+            <div class="section-header">
+              <h2 class="section-title">Match-wise Points</h2>
+              <select id="points-match-select" class="status-select" style="min-width: 240px;"></select>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Team</th>
+                    <th>Placement</th>
+                    <th>Kills</th>
+                    <th>Placement Pts</th>
+                    <th>Kill Pts</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="points-match-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+                    <div data-tab-panel="info" class="is-hidden">
+            <div class="grid-2">
+              <article class="card">
+                <h2 class="card-title">1. Scrim Rules</h2>
+                <p class="card-text" id="info-rules" style="white-space: pre-line;">â€”</p>
+              </article>
+
+              <article class="card">
+                <h2 class="card-title">2. Help &amp; Check-In</h2>
+                <p class="card-text" id="info-help" style="white-space: pre-line;"></p>
+                <p class="card-text"><strong>Check-in:</strong> <span id="info-checkin"></span></p>
+                <p class="card-text"><strong>Eligibility:</strong> <span id="info-eligibility"></span></p>
+              </article>
+
+              <article class="card">
+                <h2 class="card-title">3. Frequently Asked Questions</h2>
+                <div id="info-faqs"></div>
+              </article>
+
+              <article class="card">
+                <h2 class="card-title">4. Prize Distribution</h2>
+                <p class="card-text"><strong id="info-prize-summary"></strong></p>
+                <p class="card-text" id="info-prize-instructions" style="white-space: pre-line;"></p>
+                <p class="card-text"><em>Note: Only teams finishing within the configured top positions are eligible to submit prize verification screenshots. Admin approval does not constitute automated payment.</em></p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <div class="modal-backdrop is-hidden" id="team-join-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div>
+          <span class="badge">Team Captain Registration (Free)</span>
+          <h2 class="modal-title" id="join-scrim-name" style="margin-top: 0.45rem;">Scrim Name</h2>
+        </div>
+        <button type="button" class="modal-close" data-join-modal-close aria-label="Close">âœ•</button>
+      </div>
+
+      <div class="modal-details-grid" style="margin-top: 0;">
+        <div><span class="meta-label">Registration Deadline</span><span class="meta-value" id="join-scrim-deadline">â€”</span></div>
+        <div><span class="meta-label">Remaining Slots</span><span class="meta-value" id="join-scrim-slots">â€”</span></div>
+      </div>
+
+      <div id="team-join-message" class="form-alert is-hidden" role="alert"></div>
+
+      <form id="team-join-form" novalidate>
+        <div class="form-group">
+          <label for="join-team-name" class="form-label">Team Name (Unique per Scrim)</label>
+          <input type="text" id="join-team-name" class="form-control" placeholder="e.g. Team BattleXtreme" required />
+        </div>
+
+        <div class="wizard-section">
+          <h3 class="wizard-section-title">Captain Details (Player 1)</h3>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Captain Name</label><input type="text" id="cap-name" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI IGN</label><input type="text" id="cap-ign" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI ID</label><input type="text" id="cap-id" class="form-control" inputmode="numeric" required /></div>
+          </div>
+        </div>
+
+        <div class="wizard-section">
+          <h3 class="wizard-section-title">Teammate 1 (Player 2)</h3>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Player Name</label><input type="text" id="tm1-name" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI IGN</label><input type="text" id="tm1-ign" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI ID</label><input type="text" id="tm1-id" class="form-control" inputmode="numeric" required /></div>
+          </div>
+        </div>
+
+        <div class="wizard-section">
+          <h3 class="wizard-section-title">Teammate 2 (Player 3)</h3>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Player Name</label><input type="text" id="tm2-name" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI IGN</label><input type="text" id="tm2-ign" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI ID</label><input type="text" id="tm2-id" class="form-control" inputmode="numeric" required /></div>
+          </div>
+        </div>
+
+        <div class="wizard-section">
+          <h3 class="wizard-section-title">Teammate 3 (Player 4)</h3>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Player Name</label><input type="text" id="tm3-name" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI IGN</label><input type="text" id="tm3-ign" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">BGMI ID</label><input type="text" id="tm3-id" class="form-control" inputmode="numeric" required /></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-join-modal-close>Cancel</button>
+          <button type="submit" id="team-join-confirm-btn" class="btn btn-primary btn-sm">CONFIRM TEAM REGISTRATION</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-text">&copy; 2026 BattleXtreme. BGMI Scrims Platform.</p>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="play.html">Scrims</a>
+        <a href="results.html">Results</a>
+        <a href="leaderboard.html">Leaderboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/config/supabase.js"></script>
+  <script src="../assets/js/core/main.js"></script>
+  <script src="../assets/js/core/auth.js"></script>
+  <script src="../assets/js/scrims/scrims.js"></script>
+</body>
+</html>

@@ -1,0 +1,666 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard â€” BattleXtreme</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body data-require-role="admin">
+    <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand-logo">
+        <span class="brand-mark">BX</span>
+        <span>Battle<span class="brand-accent">Xtreme</span></span>
+      </a>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Primary Navigation">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="play.html" class="nav-link">Scrims</a>
+        <a href="results.html" class="nav-link">Results</a>
+        <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+        <a href="login.html" class="nav-link" id="nav-auth-link">Login</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="nav-logout-btn" class="btn btn-secondary btn-sm nav-logout-btn is-hidden" data-logout-btn>
+          Logout
+        </button>
+
+        <button
+          type="button"
+          class="nav-toggle-btn"
+          id="nav-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content dashboard-layout">
+        <aside class="dashboard-sidebar" aria-label="Admin Dashboard Navigation">
+      <div>
+        <div class="sidebar-label">Admin Menu</div>
+        <nav class="sidebar-nav">
+          <a href="#overview-stats" class="sidebar-link active">Overview</a>
+          <a href="#player-management" class="sidebar-link">Player Management</a>
+          <a href="#scrim-management" class="sidebar-link">Scrim Management</a>
+          <a href="#team-registrations" class="sidebar-link">Team Registrations</a>
+          <a href="#scrim-results" class="sidebar-link">Scrim Results</a>
+          <a href="#prize-verification" class="sidebar-link">Prize Verification</a>
+          <a href="#recent-activity" class="sidebar-link">Recent Activity</a>
+          <a href="../index.html" class="sidebar-link">Back to Home</a>
+        </nav>
+      </div>
+    </aside>
+
+        <section class="dashboard-main">
+      <div id="dashboard-guard-status" class="form-alert" role="status">
+        Verifying your administrator session...
+      </div>
+
+      <div id="dashboard-protected-content" class="is-hidden">
+        <div class="dashboard-header">
+          <div>
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-subtitle">Manage BGMI squad-based scrims, schedules, scoring, team rosters, results, and prize verifications.</p>
+          </div>
+          <span class="badge">Trusted Admin</span>
+        </div>
+
+                <div id="overview-error" class="form-alert form-alert-error is-hidden" role="alert"></div>
+        <div id="overview-loading" class="loading-box is-hidden">Loading platform statistics...</div>
+
+        <div id="overview-stats" class="grid-4">
+          <article class="stat-card">
+            <span class="stat-label">Total Players</span>
+            <span class="stat-value" id="stat-total-players">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Total Scrims</span>
+            <span class="stat-value" id="stat-total-scrims">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Registration Open</span>
+            <span class="stat-value" id="stat-open-scrims">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Completed Scrims</span>
+            <span class="stat-value" id="stat-completed-scrims">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Registered Teams</span>
+            <span class="stat-value" id="stat-total-teams">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Total Matches</span>
+            <span class="stat-value" id="stat-total-scrim-matches">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Pending Prizes</span>
+            <span class="stat-value" id="stat-pending-prizes">0</span>
+          </article>
+        </div>
+
+                <section id="player-management" class="admin-section-block">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Player Management</h2>
+              <p class="section-subtitle">Search, filter, and inspect registered BGMI players.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1;">
+              <input type="search" id="player-search-input" class="form-control" placeholder="Search username, full name, BGMI IGN, or BGMI ID..." style="max-width: 340px;" />
+              <select id="player-filter-select" class="status-select">
+                <option value="all">All Players</option>
+                <option value="recent">Recently Registered (7 Days)</option>
+                <option value="admins">Admin Accounts</option>
+              </select>
+              <button type="button" id="player-filter-reset" class="btn btn-secondary btn-sm">Reset</button>
+            </div>
+          </div>
+
+          <div id="admin-players-message" class="form-alert is-hidden" role="alert"></div>
+          <div id="admin-players-loading" class="loading-box is-hidden">Loading players...</div>
+
+          <div id="admin-players-table-wrapper" class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Full Name</th>
+                  <th>BGMI IGN</th>
+                  <th>BGMI ID</th>
+                  <th>Registered On</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-players-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="admin-players-empty" class="empty-state is-hidden">
+            <h3 class="empty-state-title">No Players Found</h3>
+            <p class="empty-state-text">No accounts match your search or filter.</p>
+          </div>
+        </section>
+
+                <section id="scrim-management" class="admin-section-block">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Scrim Management</h2>
+              <p class="section-subtitle">Create multi-match free squad scrims, configure IDP timings, scoring, rules, and publish.</p>
+            </div>
+          </div>
+
+          <article class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+              <h3 class="card-title" id="scrim-wizard-heading">Create New Scrim</h3>
+              <button type="button" id="scrim-cancel-edit-btn" class="btn btn-secondary btn-sm is-hidden">Cancel Edit</button>
+            </div>
+
+            <div id="scrim-wizard-message" class="form-alert is-hidden" role="alert"></div>
+
+            <form id="scrim-wizard-form" novalidate>
+                            <div class="wizard-section">
+                <h4 class="wizard-section-title">1. Basic Information</h4>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-title" class="form-label">Scrim Name</label>
+                    <input type="text" id="scrim-title" name="title" class="form-control" placeholder="e.g. BattleXtreme Weekly Championship" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-status" class="form-label">Initial Status</label>
+                    <select id="scrim-status" name="status" class="form-control">
+                      <option value="Draft">Draft</option>
+                      <option value="Registration Open">Registration Open</option>
+                      <option value="Registration Closed">Registration Closed</option>
+                      <option value="Live">Live</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="scrim-description" class="form-label">Description</label>
+                  <textarea id="scrim-description" name="description" class="form-control" rows="2" placeholder="Overview of this BGMI scrim competition..."></textarea>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-banner-file" class="form-label">Scrim Banner Upload (Optional)</label>
+                    <input type="file" id="scrim-banner-file" class="form-control" accept="image/*" />
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-banner-url" class="form-label">Or Banner Image URL (Optional)</label>
+                    <input type="url" id="scrim-banner-url" name="banner_url" class="form-control" placeholder="https://..." />
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-reg-open" class="form-label">Registration Opening Date &amp; Time</label>
+                    <input type="datetime-local" id="scrim-reg-open" name="registration_open_at" class="form-control" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-reg-close" class="form-label">Registration Closing Date &amp; Time</label>
+                    <input type="datetime-local" id="scrim-reg-close" name="registration_close_at" class="form-control" required />
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-max-teams" class="form-label">Maximum Team Slots</label>
+                    <input type="number" id="scrim-max-teams" name="maximum_teams" class="form-control" min="1" value="25" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-match-count" class="form-label">Number of Matches</label>
+                    <input type="number" id="scrim-match-count" name="number_of_matches" class="form-control" min="1" max="12" value="4" required />
+                  </div>
+                </div>
+              </div>
+
+                            <div class="wizard-section">
+                <h4 class="wizard-section-title">2. Prize Configuration (All Scrims Are Free to Join)</h4>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-prize-pool" class="form-label">Total Prize Pool (INR)</label>
+                    <input type="number" id="scrim-prize-pool" name="prize_pool" class="form-control" min="0" value="0" />
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-prize-winners" class="form-label">Number of Prize-Winning Teams</label>
+                    <input type="number" id="scrim-prize-winners" name="prize_winner_count" class="form-control" min="0" value="3" />
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="scrim-prize-instructions" class="form-label">Prize Distribution Instructions</label>
+                  <textarea id="scrim-prize-instructions" name="prize_distribution_instructions" class="form-control" rows="2" placeholder="Explain how prizes are distributed after manual screenshot verification..."></textarea>
+                </div>
+              </div>
+
+                            <div class="wizard-section">
+                <div class="card-header" style="margin-bottom: 0.75rem;">
+                  <h4 class="wizard-section-title" style="margin-bottom: 0;">3. Match Schedule Builder</h4>
+                  <button type="button" id="add-schedule-match-btn" class="btn btn-secondary btn-sm">+ Add Match</button>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom: 0.85rem; align-items: center;">
+                  <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600; cursor: pointer;">
+                    <input type="checkbox" id="scrim-common-idp-toggle" checked />
+                    Release IDP Before Each Match
+                  </label>
+                  <div class="form-group" id="common-idp-time-group" style="margin-bottom: 0;">
+                    <label for="scrim-common-idp-offset" class="form-label">IDP Release Timing</label>
+                    <select id="scrim-common-idp-offset" class="form-control">
+                      <option value="5">5 minutes before match</option>
+                      <option value="10" selected>10 minutes before match</option>
+                      <option value="15">15 minutes before match</option>
+                      <option value="20">20 minutes before match</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="schedule-builder-list"></div>
+              </div>
+
+                            <div class="wizard-section">
+                <h4 class="wizard-section-title">4. Slot Configuration</h4>
+                <p class="card-text">
+                  Team slots are automatically allocated in registration order. Each registered 4-player squad receives one permanent slot number for this scrim.
+                </p>
+              </div>
+
+                            <div class="wizard-section">
+                <h4 class="wizard-section-title">5. Points Configuration</h4>
+                <div class="form-grid-3" style="margin-bottom: 0.85rem;">
+                  <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                    <input type="checkbox" id="pts-placement-enabled" checked />
+                    Enable Placement Points
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600;">
+                    <input type="checkbox" id="pts-kill-enabled" checked />
+                    Enable Kill Points
+                  </label>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label for="pts-per-kill" class="form-label">Kill Points Per Kill</label>
+                    <input type="number" id="pts-per-kill" class="form-control" min="0" step="0.5" value="1" />
+                  </div>
+                </div>
+
+                <div class="form-grid-4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem;">
+                  <div class="form-group"><label class="form-label">1st</label><input type="number" id="pts-pos-1" class="form-control" min="0" value="10" /></div>
+                  <div class="form-group"><label class="form-label">2nd</label><input type="number" id="pts-pos-2" class="form-control" min="0" value="6" /></div>
+                  <div class="form-group"><label class="form-label">3rd</label><input type="number" id="pts-pos-3" class="form-control" min="0" value="5" /></div>
+                  <div class="form-group"><label class="form-label">4th</label><input type="number" id="pts-pos-4" class="form-control" min="0" value="4" /></div>
+                  <div class="form-group"><label class="form-label">5th</label><input type="number" id="pts-pos-5" class="form-control" min="0" value="3" /></div>
+                  <div class="form-group"><label class="form-label">6th</label><input type="number" id="pts-pos-6" class="form-control" min="0" value="2" /></div>
+                  <div class="form-group"><label class="form-label">7th</label><input type="number" id="pts-pos-7" class="form-control" min="0" value="1" /></div>
+                  <div class="form-group"><label class="form-label">8th</label><input type="number" id="pts-pos-8" class="form-control" min="0" value="1" /></div>
+                </div>
+                <p class="card-text">Example: 1st place (10 pts) + 8 kills (8 pts) = <strong>18 Total Match Points</strong>.</p>
+              </div>
+
+                            <div class="wizard-section">
+                <h4 class="wizard-section-title">6. Rules, Help &amp; FAQs</h4>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-rules" class="form-label">Scrim Rules</label>
+                    <textarea id="scrim-rules" name="rules" class="form-control" rows="3" placeholder="Fair play rules, no emulators, roster lock..."></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-help" class="form-label">Help Information</label>
+                    <textarea id="scrim-help" name="help_information" class="form-control" rows="3" placeholder="How to join, find slots, and contact admin..."></textarea>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="scrim-checkin" class="form-label">Check-in Instructions</label>
+                    <textarea id="scrim-checkin" name="check_in_instructions" class="form-control" rows="2" placeholder="Join room 10 minutes before start..."></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="scrim-eligibility" class="form-label">Team Eligibility Conditions</label>
+                    <textarea id="scrim-eligibility" name="team_eligibility_conditions" class="form-control" rows="2" placeholder="4-player mobile squad required..."></textarea>
+                  </div>
+                </div>
+
+                <div class="card-header" style="margin-bottom: 0.6rem;">
+                  <span class="form-label" style="margin-bottom: 0;">Frequently Asked Questions</span>
+                  <button type="button" id="add-faq-btn" class="btn btn-secondary btn-sm">+ Add FAQ</button>
+                </div>
+                <div id="faq-builder-list"></div>
+              </div>
+
+                            <div class="wizard-section">
+                <h4 class="wizard-section-title">7. Prize Verification Conditions</h4>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="scrim-prize-verif-req" class="form-label">Screenshot Submission &amp; Verification Requirements</label>
+                  <textarea id="scrim-prize-verif-req" name="prize_verification_requirements" class="form-control" rows="2" placeholder="Top-ranked eligible captains must upload their final match result/ID proof screenshot in Player Dashboard..."></textarea>
+                </div>
+              </div>
+
+                            <div class="form-actions-row">
+                <button type="button" id="scrim-preview-btn" class="btn btn-secondary btn-sm">Preview Scrim</button>
+                <button type="button" id="scrim-save-draft-btn" class="btn btn-secondary btn-sm">Save Draft</button>
+                <button type="button" id="scrim-publish-btn" class="btn btn-primary btn-sm">Publish Scrim</button>
+              </div>
+            </form>
+          </article>
+
+                    <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1;">
+              <input type="search" id="scrim-search-input" class="form-control" placeholder="Search scrims by title..." style="max-width: 300px;" />
+              <select id="scrim-status-filter" class="status-select">
+                <option value="all">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Registration Open">Registration Open</option>
+                <option value="Registration Closed">Registration Closed</option>
+                <option value="Live">Live</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="admin-scrims-message" class="form-alert is-hidden" role="alert"></div>
+          <div id="admin-scrims-loading" class="loading-box is-hidden">Loading scrims...</div>
+
+          <div id="admin-scrims-table-wrapper" class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Scrim Name</th>
+                  <th>Matches</th>
+                  <th>Teams</th>
+                  <th>Prize Pool</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-scrims-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="admin-scrims-empty" class="empty-state is-hidden">
+            <h3 class="empty-state-title">No Scrims Found</h3>
+            <p class="empty-state-text">Create your first scrim using the form above.</p>
+          </div>
+        </section>
+
+                <section id="team-registrations" class="admin-section-block">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Team Registrations</h2>
+              <p class="section-subtitle">Inspect registered 4-player squads, slots, and captains.</p>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1;">
+              <input type="search" id="team-reg-search-input" class="form-control" placeholder="Search team name or captain..." style="max-width: 280px;" />
+              <select id="team-reg-scrim-filter" class="status-select">
+                <option value="all">All Scrims</option>
+              </select>
+              <select id="team-reg-status-filter" class="status-select">
+                <option value="all">All Statuses</option>
+                <option value="Registered">Registered</option>
+                <option value="Withdrawn">Withdrawn</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="admin-team-regs-message" class="form-alert is-hidden" role="alert"></div>
+          <div id="admin-team-regs-loading" class="loading-box is-hidden">Loading team registrations...</div>
+
+          <div id="admin-team-regs-wrapper" class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Team Name</th>
+                  <th>Slot</th>
+                  <th>Scrim</th>
+                  <th>Captain</th>
+                  <th>Registered On</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-team-regs-body"></tbody>
+            </table>
+          </div>
+
+          <div id="admin-team-regs-empty" class="empty-state is-hidden">
+            <h3 class="empty-state-title">No Team Registrations</h3>
+            <p class="empty-state-text">No squad registrations match your current filter.</p>
+          </div>
+        </section>
+
+                <section id="scrim-results" class="admin-section-block">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Scrim Results Management</h2>
+              <p class="section-subtitle">Enter placement and kills per match using each scrim's configured scoring rules.</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="result-scrim-select" class="form-label">Select Scrim</label>
+                <select id="result-scrim-select" class="form-control">
+                  <option value="">-- Select a Scrim --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="result-match-select" class="form-label">Select Match</label>
+                <select id="result-match-select" class="form-control">
+                  <option value="">-- Select a Match --</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="admin-results-message" class="form-alert is-hidden" role="alert"></div>
+
+            <div id="admin-results-table-wrapper" class="table-wrapper is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Slot &amp; Team</th>
+                    <th>Placement</th>
+                    <th>Kills</th>
+                    <th>Total Pts (Preview)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-results-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="admin-results-empty" class="empty-state is-hidden">
+              <h3 class="empty-state-title">No Registered Teams</h3>
+              <p class="empty-state-text">Only confirmed squads in this scrim are eligible for results.</p>
+            </div>
+
+            <div id="admin-results-publish-controls" class="form-actions-row is-hidden">
+              <button type="button" id="publish-results-btn" class="btn btn-primary btn-sm">Publish Match Results</button>
+              <button type="button" id="unpublish-results-btn" class="btn btn-secondary btn-sm">Unpublish Match Results</button>
+            </div>
+          </article>
+        </section>
+
+                <section id="prize-verification" class="admin-section-block">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Prize Verification Management</h2>
+              <p class="section-subtitle">Inspect submitted screenshots from top-ranked eligible teams and approve or reject.</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="form-group">
+              <label for="prize-scrim-select" class="form-label">Select Scrim</label>
+              <select id="prize-scrim-select" class="form-control" style="max-width: 420px;">
+                <option value="">-- Select a Scrim --</option>
+              </select>
+            </div>
+
+            <div id="admin-prize-message" class="form-alert is-hidden" role="alert"></div>
+
+            <div id="admin-prize-table-wrapper" class="table-wrapper is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Captain</th>
+                    <th>Position</th>
+                    <th>Overall Pts</th>
+                    <th>Eligibility</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-prize-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="admin-prize-empty" class="empty-state is-hidden">
+              <h3 class="empty-state-title">No Eligible Standings Yet</h3>
+              <p class="empty-state-text">Published match results are required to determine prize-eligible top teams.</p>
+            </div>
+          </article>
+
+                    <article class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h3 class="card-title">Prize Claim Issues (Pay Not Received 3+ Days After Scrim)</h3>
+            </div>
+            <div id="admin-prize-issues-message" class="form-alert is-hidden" role="alert"></div>
+            <div id="admin-prize-issues-wrapper" class="table-wrapper is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Scrim</th>
+                    <th>Team &amp; Captain (UPI)</th>
+                    <th>Issue Message</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-prize-issues-body"></tbody>
+              </table>
+            </div>
+            <p id="admin-prize-issues-empty" class="card-text">No prize claim issues submitted.</p>
+          </article>
+        </section>
+
+                <section id="recent-activity" class="admin-section-block">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Recent Platform Activity</h2>
+              <p class="section-subtitle">Latest database events from players, scrims, squad registrations, and published results.</p>
+            </div>
+          </div>
+          <article class="card">
+            <ul id="admin-recent-activity-list" style="display: grid; gap: 0.65rem;"></ul>
+            <p id="admin-recent-activity-empty" class="card-text is-hidden">No recent database activity recorded yet.</p>
+          </article>
+        </section>
+      </div>
+    </section>
+  </main>
+
+    <div class="modal-backdrop is-hidden" id="admin-player-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="badge" data-player-field="role">PLAYER</span>
+          <h2 class="modal-title" data-player-field="username" style="margin-top: 0.45rem;">Player</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-dismiss aria-label="Close">âœ•</button>
+      </div>
+      <div class="modal-details-grid">
+        <div><span class="meta-label">Full Name</span><span class="meta-value" data-player-field="fullname">â€”</span></div>
+        <div><span class="meta-label">Joined</span><span class="meta-value" data-player-field="joined">â€”</span></div>
+        <div><span class="meta-label">BGMI IGN</span><span class="meta-value" data-player-field="ign">â€”</span></div>
+        <div><span class="meta-label">BGMI ID</span><span class="meta-value" data-player-field="bgmiid">â€”</span></div>
+        <div><span class="meta-label">Active Scrims</span><span class="meta-value" data-player-field="scrimregs">0</span></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-dismiss>Close</button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-backdrop is-hidden" id="admin-team-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="admin-team-modal-scrim">Scrim</span>
+          <h2 class="modal-title" id="admin-team-modal-title" style="margin-top: 0.45rem;">Team Roster</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-dismiss aria-label="Close">âœ•</button>
+      </div>
+      <div id="admin-team-roster-list" class="roster-list"></div>
+      <div class="modal-footer" style="margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-dismiss>Close</button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-backdrop is-hidden" id="scrim-preview-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Scrim Preview</h2>
+        <button type="button" class="modal-close" data-modal-dismiss aria-label="Close">âœ•</button>
+      </div>
+      <div id="scrim-preview-body" style="display: grid; gap: 0.5rem; font-size: 0.92rem;"></div>
+      <div class="modal-footer" style="margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-dismiss>Close</button>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-backdrop is-hidden" id="delete-scrim-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Delete Draft Scrim</h2>
+        <button type="button" class="modal-close" data-modal-dismiss aria-label="Close">âœ•</button>
+      </div>
+      <p class="card-text">Are you sure you want to delete <strong id="delete-scrim-title">this draft scrim</strong>?</p>
+      <div class="modal-footer" style="margin-top: 1rem;">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-dismiss>Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-delete-scrim-btn">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-text">&copy; 2026 BattleXtreme. BGMI Scrims Platform.</p>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="play.html">Scrims</a>
+        <a href="results.html">Results</a>
+        <a href="leaderboard.html">Leaderboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/config/supabase.js"></script>
+  <script src="../assets/js/core/main.js"></script>
+  <script src="../assets/js/core/auth.js"></script>
+  <script src="../assets/js/admin/admin-dashboard.js"></script>
+</body>
+</html>

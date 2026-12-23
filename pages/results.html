@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrim Results â€” BattleXtreme</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="../index.html" class="brand-logo">
+        <span class="brand-mark">BX</span>
+        <span>Battle<span class="brand-accent">Xtreme</span></span>
+      </a>
+
+      <nav class="nav-menu" id="nav-menu" aria-label="Primary Navigation">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="play.html" class="nav-link">Scrims</a>
+        <a href="results.html" class="nav-link active">Results</a>
+        <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+        <a href="login.html" class="nav-link" id="nav-auth-link">Login</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="nav-logout-btn" class="btn btn-secondary btn-sm nav-logout-btn is-hidden" data-logout-btn>
+          Logout
+        </button>
+
+        <button type="button" class="nav-toggle-btn" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="page-header">
+      <div class="container">
+        <h1 class="page-title">Scrim Match Results</h1>
+        <p class="page-subtitle">Explore published match-wise BGMI squad results, placements, kills, and total points.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="results-match-filter" class="toolbar-label">Scrim:</label>
+            <select id="results-match-filter" class="status-select"></select>
+            <label for="results-single-match-filter" class="toolbar-label" style="margin-left: 0.5rem;">Match:</label>
+            <select id="results-single-match-filter" class="status-select">
+              <option value="all">All Matches</option>
+            </select>
+          </div>
+          <div class="toolbar-group" id="results-sort-controls">
+            <span class="toolbar-label">Sort By:</span>
+            <button type="button" class="filter-btn active" data-result-sort="total_points">Total Points</button>
+            <button type="button" class="filter-btn" data-result-sort="placement_points">Placement Points</button>
+            <button type="button" class="filter-btn" data-result-sort="kill_points">Kill Points</button>
+          </div>
+        </div>
+
+        <div id="results-error" class="form-alert form-alert-error is-hidden" role="alert"></div>
+        <div id="results-loading" class="loading-box">Loading published scrim results...</div>
+
+        <div class="table-wrapper is-hidden" id="results-table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Match &amp; Map</th>
+                <th>Slot</th>
+                <th>Team Name</th>
+                <th>Placement</th>
+                <th>Kills</th>
+                <th>Placement Pts</th>
+                <th>Kill Pts</th>
+                <th>Total Points</th>
+              </tr>
+            </thead>
+            <tbody id="results-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="empty-state is-hidden" id="results-empty">
+          <h2 class="empty-state-title">No Published Results Yet</h2>
+          <p class="empty-state-text">Published match results will appear here once an admin publishes them.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <p class="footer-text">&copy; 2026 BattleXtreme. BGMI Scrims Platform.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/js/config/supabase.js"></script>
+  <script src="../assets/js/core/main.js"></script>
+  <script src="../assets/js/core/auth.js"></script>
+  <script src="../assets/js/scrims/results.js"></script>
+</body>
+</html>
