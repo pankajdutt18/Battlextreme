@@ -389,8 +389,8 @@
                 actionWrap.appendChild(issueTag);
               } else {
                 const lastMs = item.lastMatchDate ? new Date(item.lastMatchDate + "T00:00:00").getTime() : null;
-                const unlockMs = lastMs ? lastMs + 3 * 24 * 60 * 60 * 1000 : null;
-                const canReportIssue = unlockMs !== null && Date.now() >= unlockMs;
+                const deadlineMs = lastMs ? lastMs + 4 * 24 * 60 * 60 * 1000 - 1 : null;
+                const canReportIssue = lastMs !== null && Date.now() >= lastMs && Date.now() <= deadlineMs;
 
                 if (canReportIssue) {
                   const issueInput = document.createElement("input");
@@ -432,10 +432,11 @@
                   lockedBtn.type = "button";
                   lockedBtn.className = "btn btn-secondary btn-sm";
                   lockedBtn.disabled = true;
-                  lockedBtn.textContent = "Claim Issue (3d after last match)";
+                  const isBefore = lastMs !== null && Date.now() < lastMs;
+                  lockedBtn.textContent = isBefore ? "Claim Issue (After last match)" : "Claim Window Closed (3d limit)";
                   lockedBtn.title = item.lastMatchDate
-                    ? "Available 3 days after last match (" + item.lastMatchDate + ")"
-                    : "Available 3 days after last match";
+                    ? "Available within 3 days after last match (" + item.lastMatchDate + ")"
+                    : "Available within 3 days after last match";
                   actionWrap.appendChild(lockedBtn);
                 }
               }

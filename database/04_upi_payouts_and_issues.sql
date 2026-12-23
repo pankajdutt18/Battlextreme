@@ -155,8 +155,8 @@ BEGIN
     RAISE EXCEPTION 'No match schedule found for this scrim.';
   END IF;
 
-  IF CURRENT_DATE < (v_last_match_date + INTERVAL '3 days')::DATE THEN
-    RAISE EXCEPTION 'Prize claim issues can only be submitted 3 days after the last match date (%).', v_last_match_date;
+  IF CURRENT_DATE < v_last_match_date OR CURRENT_DATE > (v_last_match_date + INTERVAL '3 days')::DATE THEN
+    RAISE EXCEPTION 'Prize claim issues can only be submitted within 3 days after the last match date (%).', v_last_match_date;
   END IF;
 
   INSERT INTO public.prize_claim_issues (
